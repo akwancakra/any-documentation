@@ -3,6 +3,18 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 export function serverKeys(create = false): {active:string;keys:Keyring} {
+  const envKeyring = process.env.AI_CREDENTIALS_KEYRING?.trim();
+  if (envKeyring) {
+    const parsed = JSON.parse(envKeyring) as { active?: string; keys?: Keyring };
+    if (!parsed?.active || !parsed?.keys || typeof parsed.keys !== "object") {
+      throw new Error("Invalid AI_CREDENTIALS_KEYRING format");
+    }
+    return { active: parsed.active, keys: parsed.keys };
+  }
+  const envKey = process.env.AI_CREDENTIALS_KEY?.trim();
+  if (envKey) {
+    return { active: "v1", keys: { v1: envKey } };
+  }
   const dir = path.join(process.cwd(), ".local", "keys");
   const file = path.join(dir, "credentials.json");
   if (create) {

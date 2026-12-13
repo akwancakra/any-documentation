@@ -16,6 +16,7 @@ or shell overrides. Never commit the local file.
 | `SEED_RESET_ADMIN_PASSWORD`, `SEED_RESET_USER_PASSWORD` | Set only to intentionally reset credentials on reseed. |
 | `SEED_DEMO_DATA`, `SEED_DEMO_PASSWORD` | Optional synthetic test fixtures. Extra demo users and logs are written only when `SEED_DEMO_DATA=1`; a nonblank local-only password is then required. |
 | `DOCS_STORAGE` | `fs` (default) or `s3`. S3 uses `DOCS_S3_BUCKET`, optional `DOCS_S3_PREFIX`, and `AWS_REGION`. |
+| `AI_CREDENTIALS_KEY` | Optional 32-byte base64 AES-256-GCM key for encrypting AI provider credentials in serverless deployments (e.g. Vercel). Falls back to `.local/keys/credentials.json` on disk when unset. |
 | `AI_RECONCILE_CRON_SECRET` | Optional bearer token for `GET`/`POST /api/ai/reconcile` from cron jobs. Leave unset to allow admin sessions only. |
 | `AI_LIVE_TESTS`, `AI_LIVE_PROVIDER`, `AI_LIVE_MODEL`, `AI_LIVE_API_KEY`, `AI_LIVE_BASE_URL` | Optional local/CI-only variables for live AI integration tests (`npm run test:live`, `npm run ai:quality:live`). |
 | `NODE_ENV`, `PORT`, `HOSTNAME`, `TIMEZONE` | Runtime settings. |
