@@ -5,7 +5,10 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
-  output: 'standalone',
+  ...(process.env.VERCEL ? {} : { output: "standalone" }),
+  outputFileTracingIncludes: {
+    "/**": ["./content/docs/**/*"],
+  },
   experimental: {
     // Menonaktifkan Turbopack untuk mengatasi konflik dengan fumadocs-ui
     // turbo: false
