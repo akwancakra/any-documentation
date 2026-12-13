@@ -11,17 +11,29 @@ export function formatDateShort(input: string | Date): string {
   }).format(toDate(input));
 }
 
-/** Footer halaman docs: id-ID + timezone server (env TZ / TIMEZONE) */
+/** Footer halaman docs: id-ID + timezone server (env TIMEZONE / TZ) */
 export function formatDocLastModified(input: string | Date): string {
-  const timeZone = process.env.TZ || process.env.TIMEZONE || "Asia/Jakarta";
-  return new Intl.DateTimeFormat("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone,
-  }).format(toDate(input));
+  const rawTz = (process.env.TIMEZONE || process.env.TZ || "Asia/Jakarta").trim().replace(/^:/, "");
+  const date = toDate(input);
+  try {
+    return new Intl.DateTimeFormat("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: rawTz || "Asia/Jakarta",
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  }
 }
 
 /** Recent activity dashboard — setara toLocaleString("en-US") */
