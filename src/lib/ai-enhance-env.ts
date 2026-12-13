@@ -8,11 +8,7 @@ export type AiEnhanceAvailability = {
 };
 
 export function getAiEnhanceAvailability(): AiEnhanceAvailability {
-  return {
-    openai: Boolean(process.env.OPENAI_API_KEY?.trim()),
-    gemini: Boolean(process.env.GEMINI_API_KEY?.trim()),
-    ollama: Boolean(process.env.OLLAMA_API_KEY?.trim()),
-  };
+  return {openai:false,gemini:false,ollama:false};
 }
 
 export function isAiEnhanceConfigured(

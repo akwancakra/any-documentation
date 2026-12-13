@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import type { UserRole } from "@/lib/auth-utils";
+import { authCookies, sessionMaxAge } from "./auth-session";
 
 function extractRequestInfo(req: unknown) {
   let forwarded: string | null = null;
@@ -210,6 +211,8 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   secret: process.env.NEXTAUTH_SECRET,
+  cookies: authCookies,
+  jwt: { maxAge: sessionMaxAge },
   callbacks: {
     async signIn({ account, user }) {
       if (account?.provider === "credentials") {
@@ -239,5 +242,6 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: "jwt",
+    maxAge: sessionMaxAge,
   },
 };

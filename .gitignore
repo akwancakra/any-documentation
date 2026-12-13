@@ -12,9 +12,21 @@
 # saved files
 /content/docs/*
 !/content/docs/index.mdx
+!/content/docs/activity-history.mdx
+!/content/docs/ai-enhancement.mdx
+!/content/docs/ai-provider-configuration.mdx
+!/content/docs/editor-workflow.mdx
+!/content/docs/frontmatter.mdx
+!/content/docs/getting-started.mdx
+!/content/docs/links-and-images.mdx
+!/content/docs/markdown-basics.mdx
+!/content/docs/mdx-components.mdx
+!/content/docs/search-navigation.mdx
+!/content/docs/troubleshooting.mdx
 
 # test & build
 /coverage
+/artifacts/ai-quality/
 /.next/
 /out/
 /build
@@ -35,6 +47,7 @@ yarn-error.log*
 # others
 .env*.local
 .env
+.local/
 .vercel
 next-env.d.ts
 

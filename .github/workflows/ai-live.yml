@@ -1,0 +1,106 @@
+name: Live AI checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Provider to test
+        required: true
+        type: choice
+        options:
+          - openai
+          - gemini
+          - ollama
+      model:
+        description: Model ID configured for the selected provider
+        required: true
+        type: string
+      suite:
+        description: Run one smoke prompt or the synthetic quality corpus
+        required: true
+        type: choice
+        options:
+          - smoke
+          - quality
+      confirm_live_call:
+        description: Confirm this run may make billable provider requests
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  live-check:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_live_call == true
+    runs-on: ubuntu-latest
+    environment: ai-live
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+
+      - name: Run OpenAI-compatible check
+        if: inputs.provider == 'openai'
+        env:
+          AI_LIVE_TESTS: "1"
+          AI_LIVE_PROVIDER: openai
+          AI_LIVE_MODEL: ${{ inputs.model }}
+          AI_LIVE_API_KEY: ${{ secrets.AI_LIVE_OPENAI_API_KEY }}
+          AI_LIVE_BASE_URL: ${{ vars.AI_LIVE_OPENAI_BASE_URL }}
+          AI_LIVE_SUITE: ${{ inputs.suite }}
+        run: |
+          if [ "$AI_LIVE_SUITE" = "smoke" ]; then
+            npm run test:live
+          else
+            npm run ai:quality:live
+          fi
+
+      - name: Run Gemini check
+        if: inputs.provider == 'gemini'
+        env:
+          AI_LIVE_TESTS: "1"
+          AI_LIVE_PROVIDER: gemini
+          AI_LIVE_MODEL: ${{ inputs.model }}
+          AI_LIVE_API_KEY: ${{ secrets.AI_LIVE_GEMINI_API_KEY }}
+          AI_LIVE_SUITE: ${{ inputs.suite }}
+        run: |
+          if [ "$AI_LIVE_SUITE" = "smoke" ]; then
+            npm run test:live
+          else
+            npm run ai:quality:live
+          fi
+
+      - name: Run hosted Ollama check
+        if: inputs.provider == 'ollama'
+        env:
+          AI_LIVE_TESTS: "1"
+          AI_LIVE_PROVIDER: ollama
+          AI_LIVE_MODEL: ${{ inputs.model }}
+          AI_LIVE_API_KEY: ${{ secrets.AI_LIVE_OLLAMA_API_KEY }}
+          AI_LIVE_BASE_URL: ${{ vars.AI_LIVE_OLLAMA_BASE_URL }}
+          AI_LIVE_SUITE: ${{ inputs.suite }}
+        run: |
+          if [ -z "$AI_LIVE_BASE_URL" ]; then
+            echo "Configure AI_LIVE_OLLAMA_BASE_URL with a publicly reachable HTTPS Ollama endpoint."
+            exit 1
+          fi
+          if [ "$AI_LIVE_SUITE" = "smoke" ]; then
+            npm run test:live
+          else
+            npm run ai:quality:live
+          fi
+
+      - name: Upload quality evaluation report
+        if: always() && inputs.suite == 'quality' && hashFiles('artifacts/ai-quality/latest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-quality-${{ github.sha }}
+          path: artifacts/ai-quality/latest.json
+          retention-days: 14
+          if-no-files-found: error

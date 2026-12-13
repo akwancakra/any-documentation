@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export default function Error({
           Coba lagi
         </Button>
         <Button type="button" variant="outline" asChild>
-          <a href="/">Beranda</a>
+          <Link href="/">Beranda</Link>
         </Button>
       </div>
     </div>

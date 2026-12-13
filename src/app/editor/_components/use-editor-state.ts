@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
+import { readDraft, streamType } from "@/lib/ai/stream";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/use-toast";
 import { isAiEnhanceConfigured } from "@/lib/ai-enhance-env";
@@ -13,6 +14,11 @@ import type {
   EditorThemeValue,
 } from "./editor-types";
 import { DEFAULT_MDX_CONTENT } from "./editor-types";
+import {
+  applyCandidate,
+  createCandidate,
+  type AiEnhancementCandidate,
+} from "@/lib/ai-enhance/editor-candidate";
 
 export function useEditorState(
   editMode: EditModeData | undefined,
@@ -35,7 +41,14 @@ export function useEditorState(
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [isAiEnhancing, setIsAiEnhancing] = useState(false);
+  const generation = useRef<AbortController | null>(null);
+  const [draftPreview, setDraftPreview] = useState("");
+  useEffect(() => () => generation.current?.abort(), []);
+  const [aiCandidate, setAiCandidate] =
+    useState<AiEnhancementCandidate | null>(null);
   const [aiProviderPref, setAiProviderPref] = useState<AiProviderPref>("auto");
+  const [related, setRelated] = useState(false);
+  const [references, setReferences] = useState("");
   const [aiAvailable, setAiAvailable] = useState<AiAvailability>(() =>
     initialAiAvailability !== undefined ? initialAiAvailability : null
   );
@@ -181,47 +194,90 @@ export function useEditorState(
   };
 
   const handleAiEnhancement = async (type: "fix" | "improve" | "format") => {
-    if (!isAiEnhanceEnabled) return;
+    if (!isAiEnhanceEnabled || isAiEnhancing) return;
+    const source = mdxContent;
+    const controller = new AbortController();
+    generation.current = controller;
     setIsAiEnhancing(true);
     try {
       const response = await fetch("/api/ai-enhance", {
+        signal: controller.signal,
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept:streamType },
         body: JSON.stringify({
-          content: mdxContent,
+          content: source,
           type,
+          context: related || references.trim() ? {
+            current: editMode?.filePath,
+            related,
+            paths: references.split(",").map(path => path.trim()).filter(Boolean),
+          } : undefined,
           ...(aiProviderPref !== "auto" ? { provider: aiProviderPref } : {}),
         }),
       });
 
-      const result = await response.json();
+      const result = response.headers.get("content-type")?.startsWith(streamType)
+        ? await readDraft(response, delta => setDraftPreview(prev => (prev + delta).slice(-240)))
+        : await response.json();
       if (!response.ok) {
         throw new Error(result.error || "Failed to enhance content");
       }
 
-      setMdxContent(result.enhancedContent);
+      if (
+        typeof result.enhancedContent !== "string" ||
+        !result.enhancedContent.trim() ||
+        typeof result.provider !== "string" ||
+        typeof result.model !== "string"
+      ) {
+        throw new Error("The AI provider returned an invalid result.");
+      }
 
-      const actionText = { fix: "fixed", improve: "improved", format: "tidied" }[type];
-      const via =
-        result.provider && result.model
-          ? ` (${result.provider}: ${result.model})`
-          : "";
-
+      if (controller.signal.aborted) return;
       toast({
-        title: "AI enhancement complete",
-        description: `Content was ${actionText} by AI. ${result.originalLength} → ${result.enhancedLength} characters.${via}`,
+        title: "AI draft ready to review",
+        description: "Your document has not changed. Review the suggested diff before applying it.",
       });
+      setAiCandidate(
+        {...createCandidate(
+          source,
+          result.enhancedContent,
+          result.provider,
+          result.model
+        ), plan: result.plan}
+      );
     } catch (error) {
-      console.error("AI Enhancement error:", error);
+      if (controller.signal.aborted) return;
       toast({
         variant: "destructive",
         title: "AI enhancement failed",
         description: error instanceof Error ? error.message : "AI enhancement failed",
       });
     } finally {
+      generation.current = null;
+      setDraftPreview("");
       setIsAiEnhancing(false);
     }
   };
+
+  const [undoDraft,setUndoDraft] = useState<{before:string;after:string}|null>(null);
+  const handleApplyAiCandidate = (content:string) => {
+    if (!aiCandidate) return;
+    try {
+      const after = applyCandidate(mdxContent, {...aiCandidate,content});
+      setMdxContent(current => current === aiCandidate.source ? after : current);
+      setUndoDraft({before:aiCandidate.source,after});
+      setAiCandidate(null);
+    } catch {
+      toast({
+        variant: "destructive",
+        title: "Document changed",
+        description:
+          "The editor changed while AI was working. Cancel this draft and generate a new one to avoid overwriting your edits.",
+      });
+    }
+  };
+
+  const handleCancelAiCandidate = () => setAiCandidate(null);
 
   return {
     router,
@@ -239,12 +295,22 @@ export function useEditorState(
     setIsMobileMenuOpen,
     viewMode,
     isAiEnhancing,
+    stopGeneration: () => generation.current?.abort(),
+    draftPreview,
+    aiCandidate,
     aiProviderPref,
+    related, setRelated, references, setReferences,
     setAiProviderPref,
     aiAvailable,
     isAiEnhanceEnabled,
     handleViewModeChange,
     handleSave,
     handleAiEnhancement,
+    handleApplyAiCandidate,
+    undoAi: undoDraft && undoDraft.after === mdxContent ? () => {
+      setMdxContent(current => current === undoDraft.after ? undoDraft.before : current);
+      setUndoDraft(null);
+    } : null,
+    handleCancelAiCandidate,
   };
 }

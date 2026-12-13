@@ -58,12 +58,8 @@ export class FsDocsStorage implements DocsStorage {
   async listAllKeys(): Promise<string[]> {
     const out: string[] = [];
     const walk = async (dir: string) => {
-      let entries;
-      try {
-        entries = await fs.readdir(dir, { withFileTypes: true });
-      } catch {
-        return;
-      }
+      // An unreadable subtree is not evidence that its documents were deleted.
+      const entries = await fs.readdir(dir, { withFileTypes: true });
       for (const ent of entries) {
         const full = path.join(dir, ent.name);
         if (ent.isDirectory()) {

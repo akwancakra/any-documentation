@@ -1,0 +1,32 @@
+---
+title: "Alur kerja editor"
+description: "Membuat, mengedit, melihat pratinjau, dan meninjau dokumen."
+---
+
+# Alur kerja editor
+
+Editor mengelola berkas dokumentasi sebagai MDX. Pastikan Anda sudah masuk dengan akun admin sebelum mengubah konten.
+
+## Membuat dan mengedit
+
+1. Buka halaman buat dokumen atau pilih berkas dari daftar.
+2. Tulis Markdown atau MDX pada panel editor.
+3. Periksa pratinjau untuk menemukan format yang rusak.
+4. Simpan perubahan dan buka rute dokumentasi terkait untuk pemeriksaan akhir.
+
+Gunakan nama berkas yang mudah dibaca, misalnya `panduan-instalasi.mdx`. Konten disimpan melalui backend docs storage yang dikonfigurasi; storage bawaan adalah filesystem.
+
+## Periksa sebelum menyimpan
+
+- Pastikan frontmatter memiliki `title` dan `description`.
+- Cek tautan internal dan pastikan tujuan halaman tersedia.
+- Pertahankan blok kode yang dibutuhkan pembaca.
+- Periksa tampilan tabel, daftar, gambar, dan komponen MDX.
+
+Untuk format dasar, lihat [Markdown](/docs/markdown-basics). Untuk komponen React yang didukung, lihat [komponen MDX](/docs/mdx-components).
+
+## Perubahan yang dibantu AI
+
+Fitur AI menampilkan kandidat perubahan untuk ditinjau. Kandidat tidak langsung diterapkan ke dokumen: periksa diff, lalu pilih untuk menerapkan atau membuang perubahan.
+
+Lihat [AI Enhancement](/docs/ai-enhancement) untuk pilihan tugas dan langkah review.

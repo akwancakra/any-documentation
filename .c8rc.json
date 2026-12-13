@@ -1,0 +1,24 @@
+{
+  "all": true,
+  "extension": [".ts"],
+  "include": [
+    "src/lib/ai-enhance/**/*.ts",
+    "src/lib/ai/mdx/**/*.ts",
+    "src/lib/ai/chat.ts",
+    "src/lib/ai/editor-tools.ts",
+    "src/lib/ai/index-sync.ts",
+    "src/lib/ai/metrics.ts",
+    "src/lib/ai/registry.ts",
+    "src/lib/ai/rerank.ts",
+    "src/lib/ai/response-cache.ts",
+    "src/lib/ai/stream.ts"
+  ],
+  "exclude": ["**/*.d.ts", "**/*.test.ts"],
+  "reporter": ["text-summary", "lcov", "html"],
+  "reportsDir": "coverage",
+  "checkCoverage": true,
+  "lines": 90,
+  "statements": 90,
+  "functions": 90,
+  "branches": 80
+}

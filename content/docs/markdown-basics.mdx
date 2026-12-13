@@ -1,0 +1,53 @@
+---
+title: "Dasar Markdown"
+description: "Contoh judul, daftar, tautan, tabel, dan blok kode."
+---
+
+# Dasar Markdown
+
+Markdown menyediakan format teks yang mudah dibaca sekaligus mudah dirender menjadi halaman dokumentasi.
+
+## Judul dan daftar
+
+Gunakan satu judul utama, lalu susun subjudul secara berurutan.
+
+```md
+# Judul halaman
+
+## Bagian
+
+### Subbagian
+```
+
+Daftar langkah:
+
+1. Siapkan berkas.
+2. Tulis konten.
+3. Tinjau hasil render.
+
+Daftar pemeriksaan:
+
+- [ ] Periksa metadata.
+- [ ] Periksa tautan.
+- [x] Simpan sebagai MDX.
+
+## Tautan dan tabel
+
+Tautan dokumentasi lokal menggunakan rute `/docs/<slug>`, misalnya [frontmatter](/docs/frontmatter).
+
+| Elemen | Contoh |
+| --- | --- |
+| Baris tabel | `| nilai |` |
+| Tautan lokal | `[Panduan](/docs/getting-started)` |
+| Kode sebaris | `` `npm run dev` `` |
+
+## Blok kode
+
+Sertakan label bahasa untuk membantu pewarnaan sintaks.
+
+```ts
+const title = "Panduan";
+console.log(title);
+```
+
+Markdown di dalam berkas `.mdx` dapat bercampur dengan komponen React. Pelajari sintaks tambahan di [komponen MDX](/docs/mdx-components).

@@ -40,8 +40,7 @@ export interface DynamicPage {
   url: string;
 }
 
-export const getDynamicPage = cache(
-  async (slugs?: string[]): Promise<DynamicPage | null> => {
+export async function readDynamicPage(slugs?: string[]): Promise<DynamicPage | null> {
     try {
       const mdxFile = await getMDXFileBySlug(slugs || []);
 
@@ -68,8 +67,9 @@ export const getDynamicPage = cache(
       console.error("Error loading dynamic page:", error);
       return null;
     }
-  }
-);
+}
+
+export const getDynamicPage = cache(readDynamicPage);
 
 export const getAllDynamicPages = cache(async (): Promise<DynamicPage[]> => {
   try {

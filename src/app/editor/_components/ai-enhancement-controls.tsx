@@ -26,7 +26,7 @@ import {
 import type { AiProviderPref, AiAvailability } from "./editor-types";
 
 export const AI_DISABLED_HINT =
-  "AI nonaktif: set OPENAI_API_KEY, GEMINI_API_KEY, atau OLLAMA_API_KEY di environment.";
+  "AI nonaktif. Aktifkan penyedia di Dashboard → AI Configuration.";
 
 interface AiDisabledTooltipProps {
   children: ReactNode;
@@ -86,7 +86,7 @@ export function AiProviderSelect({
         <SelectValue placeholder="AI provider" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="auto">Auto</SelectItem>
+        <SelectItem value="auto">Auto (may switch provider)</SelectItem>
         {available?.openai ? <SelectItem value="openai">OpenAI</SelectItem> : null}
         {available?.gemini ? <SelectItem value="gemini">Gemini</SelectItem> : null}
         {available?.ollama ? <SelectItem value="ollama">Ollama</SelectItem> : null}
@@ -138,6 +138,10 @@ export function AiEnhancementDropdown({
         <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
           AI Enhancement
         </DropdownMenuLabel>
+        <p className="px-2 pb-2 text-xs leading-relaxed text-muted-foreground">
+          Document content is sent to the selected AI provider. Auto mode may
+          switch providers if one fails.
+        </p>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => onEnhance("fix")} disabled={isEnhancing}>
           <Wand2 className="mr-2 h-4 w-4" />

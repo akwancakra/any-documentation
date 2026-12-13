@@ -1,0 +1,4 @@
+ALTER TABLE "AiIndexState"
+  ADD COLUMN "embeddingModel" TEXT,
+  ADD COLUMN "contentLimit" INTEGER NOT NULL DEFAULT 24000
+    CHECK ("contentLimit" BETWEEN 1 AND 262144);

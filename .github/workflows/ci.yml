@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: retrieval_eval
+          POSTGRES_PASSWORD: fixture
+        ports: ["5432:5432"]
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      DATABASE_URL: postgresql://postgres:fixture@127.0.0.1:5432/retrieval_eval
+      DOCS_STORAGE: fs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run type-check
+      - run: npm run test:coverage
+      - run: npx prisma migrate deploy
+      - run: npm run retrieval:eval
+      - name: Upload focused AI coverage
+        if: always() && hashFiles('coverage/lcov.info') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-coverage-${{ github.sha }}
+          path: |
+            coverage/lcov.info
+            coverage/index.html
+          retention-days: 14
+          if-no-files-found: error

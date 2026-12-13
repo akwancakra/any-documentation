@@ -1,0 +1,30 @@
+---
+title: "Konfigurasi provider AI"
+description: "Mengatur endpoint, key, model, dan pengujian konfigurasi AI."
+---
+
+# Konfigurasi provider AI
+
+Halaman `/dashboard/ai` menyediakan pengaturan provider untuk admin. Tidak ada provider yang diaktifkan secara otomatis.
+
+## Konfigurasi OpenAI-compatible
+
+Pilih provider OpenAI untuk memakai endpoint OpenAI atau layanan lain yang kompatibel dengan format API OpenAI. Masukkan base URL HTTPS publik, API key, dan model yang tersedia. Endpoint private, localhost, IP literal, atau DNS yang mengarah ke jaringan private ditolak.
+
+Setelah mengisi pengaturan:
+
+1. Gunakan **Test connection & list models** untuk memeriksa koneksi dan mengambil saran model.
+2. Simpan konfigurasi dan aktifkan provider bila siap digunakan.
+3. Gunakan tes konfigurasi tersimpan untuk mengirim prompt contoh.
+
+Permintaan tes generasi memakai kuota dan dapat menimbulkan biaya provider. Jangan menaruh API key pada query string atau membagikannya di dokumen.
+
+## Gemini dan Ollama
+
+Gemini memakai API key serta model yang tersedia pada akun provider. Ollama dapat memakai endpoint lokal default; endpoint remote harus menggunakan HTTPS publik.
+
+## Riwayat dan perubahan
+
+Pengaturan tersimpan sebagai revisi. Gunakan riwayat untuk meninjau konfigurasi terdahulu dan pulihkan versi yang sesuai bila diperlukan. Jangan menganggap tes daftar model sebagai bukti bahwa hasil generasi sudah benar secara semantik.
+
+Untuk menguji perubahan dokumen, lihat [AI Enhancement](/docs/ai-enhancement).

@@ -37,7 +37,6 @@ export const rootMetadata: Metadata = {
     title: "Any Docs",
     statusBarStyle: "default",
   },
-  themeColor: "#0d9488",
   openGraph: {
     type: "website",
     siteName: "Any Documentation",

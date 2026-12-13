@@ -51,8 +51,8 @@ An **MDX** documentation platform (Fumadocs) with local authentication: **Postgr
 git clone <repository-url>
 cd any-documentation
 
-cp env.template .env.local
-# Set DATABASE_URL, NEXTAUTH_SECRET, NEXTAUTH_URL (see env.template)
+cp .env.example .env
+# Set DATABASE_URL, NEXTAUTH_SECRET, NEXTAUTH_URL (see .env.example)
 
 # Postgres (Docker example):
 # docker compose --profile with-postgres up -d

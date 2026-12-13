@@ -1,0 +1,35 @@
+---
+title: "Pemecahan masalah"
+description: "Langkah awal untuk masalah database, MDX, storage, dan koneksi AI."
+---
+
+
+# Pemecahan masalah
+
+Mulai dari pesan error yang terlihat, lalu periksa konfigurasi terkait. Hindari membagikan `.env`, API key, atau password saat meminta bantuan.
+
+## Seed dan database
+
+- Pastikan `DATABASE_URL` menunjuk ke database development yang benar.
+- Periksa koneksi dengan `npx prisma migrate status`.
+- Seed standar membuat akun awal. Fixture pengguna dan log tambahan hanya dibuat jika `SEED_DEMO_DATA=1` dan `SEED_DEMO_PASSWORD` terisi.
+- Jalankan seed hanya setelah memastikan database yang dipilih aman untuk data demo.
+
+Detail variabel tersedia di `docs/ENVIRONMENT_VARIABLES.md`.
+
+## Halaman MDX tidak muncul
+
+Pastikan berkas berekstensi `.mdx`, frontmatter memiliki `title` dan `description`, serta nama berkas sesuai slug yang ditautkan. Untuk konten yang tidak valid, periksa tag JSX dan blok kode yang belum ditutup.
+
+## Storage dokumentasi
+
+Storage bawaan adalah filesystem. Jika memakai S3, cek bucket, prefix, region, dan kredensial AWS pada lingkungan server. Perubahan storage harus diuji dengan membaca dan menulis dokumen uji.
+
+## Koneksi AI gagal
+
+- Periksa endpoint dan API key pada dashboard AI.
+- Gunakan endpoint HTTPS publik untuk layanan OpenAI-compatible.
+- Pastikan model tersedia dan konfigurasi sudah disimpan serta diaktifkan.
+- Coba tes koneksi terlebih dahulu; tes generasi dapat memakai kuota dan menimbulkan biaya.
+
+Baca [konfigurasi provider AI](/docs/ai-provider-configuration) dan [alur editor](/docs/editor-workflow) untuk langkah terkait.

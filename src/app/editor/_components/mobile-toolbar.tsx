@@ -107,6 +107,10 @@ export function MobileToolbar({
           {/* AI Enhancement */}
           <div className="space-y-2">
             <h3 className="font-semibold text-sm">AI Enhancement</h3>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Document content is sent to the selected AI provider. Auto mode
+              may switch providers if one fails.
+            </p>
             <AiDisabledTooltip
               active={isAiEnhanceEnabled}
               message={AI_DISABLED_HINT}

@@ -412,7 +412,7 @@ const EnhancedDocumentationEditor = ({
     if (!mdxContent) return content;
 
     // Basic MDX to HTML conversion for the editor
-    let htmlContent: string = mdxContent
+    const htmlContent: string = mdxContent
       // Convert headings
       .replace(/^# (.+)$/gm, '<h1 class="tiptap-heading">$1</h1>')
       .replace(/^## (.+)$/gm, '<h2 class="tiptap-heading">$1</h2>')

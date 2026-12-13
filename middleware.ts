@@ -1,9 +1,12 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
+import { authCookies } from "./src/lib/auth-session";
 
 const PUBLIC_ROUTES = ["/", "/login", "/api/auth", "/api/health", "/docs"];
 
 function isPublicRoute(pathname: string): boolean {
+  // Reconcile authenticates admin sessions or cron bearer tokens in the route.
+  if (pathname === "/api/ai-chat" || pathname === "/api/ai/reconcile") return true;
   return PUBLIC_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(route + "/") || pathname === "/"
   );
@@ -57,6 +60,8 @@ export default withAuth(
     return NextResponse.next();
   },
   {
+    cookies: authCookies,
+    pages: { signIn: "/login" },
     callbacks: {
       authorized: ({ token, req }) => {
         const { pathname } = req.nextUrl;

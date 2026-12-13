@@ -37,7 +37,7 @@ function slugify(text: string) {
 
 const headingWithId =
   (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") =>
-  ({ children, ...props }: any) => {
+  function Heading({ children, ...props }: any) {
     const text =
       typeof children === "string"
         ? children

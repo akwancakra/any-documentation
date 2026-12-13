@@ -1,0 +1,42 @@
+---
+title: "Komponen MDX"
+description: "Memakai komponen dokumentasi yang tersedia di renderer aplikasi."
+---
+
+# Komponen MDX
+
+MDX menggabungkan Markdown dengan komponen yang disediakan aplikasi. `src/mdx-components.tsx` mendaftarkan komponen dokumentasi, termasuk `Steps`, `Step`, `Accordion`, `Accordions`, `Banner`, `Tabs`, `InlineTOC`, dan `ImageZoom`.
+
+## Langkah berurutan
+
+```mdx
+<Steps>
+  <Step>Siapkan berkas MDX.</Step>
+  <Step>Tambahkan metadata.</Step>
+  <Step>Periksa halaman hasil render.</Step>
+</Steps>
+```
+
+## Konten yang dapat dibuka
+
+```mdx
+<Accordion title="Catatan">
+  Simpan detail opsional di bagian yang dapat dibuka.
+</Accordion>
+```
+
+Gunakan komponen hanya saat membantu pembaca. Jika konten sederhana, Markdown biasa lebih mudah dipindai.
+
+## Gambar dan tabel
+
+Renderer menyesuaikan gambar Markdown dan membungkus tabel agar dapat digulir pada layar sempit. Tetap isi teks alternatif yang menjelaskan gambar.
+
+Contoh tabel:
+
+| Komponen | Kegunaan |
+| --- | --- |
+| `Steps` | Urutan tindakan |
+| `Accordion` | Detail opsional |
+| `Banner` | Informasi yang perlu ditonjolkan |
+
+Lihat [dasar Markdown](/docs/markdown-basics) dan [tautan serta gambar](/docs/links-and-images).

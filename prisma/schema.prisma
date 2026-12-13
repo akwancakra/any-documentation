@@ -7,6 +7,28 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model AiIndexState {
+  id Int @id
+  embeddingModel String?
+  contentLimit Int @default(24000)
+  requested Int @default(0)
+  completed Int @default(0)
+  mode String @default("empty")
+  updated DateTime?
+}
+
+model AiPassage {
+  url String
+  ordinal Int
+  hash String
+  title String
+  anchor String
+  body String
+  embedding String?
+  model String?
+  @@id([url, ordinal])
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -16,6 +38,7 @@ model User {
   role         String   @default("user")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
+  aiThreads    AiChatThread[]
 
   @@map("users")
 }
@@ -51,4 +74,225 @@ model FileActivityLog {
 
   @@index([createdAt(sort: Desc)])
   @@map("file_activity_logs")
+}
+
+model AiEnhancementRateLimitBucket {
+  scope      String
+  bucketStart DateTime @map("bucket_start") @db.Timestamptz(3)
+  count      Int       @default(0)
+
+  @@id([scope, bucketStart])
+  @@index([bucketStart])
+  @@map("ai_enhancement_rate_limit_buckets")
+}
+model AiSettings {
+  provider String @id
+  version Int
+  credential String?
+  settings Json
+}
+
+model AiRevision {
+  provider String
+  version Int
+  settings Json
+  actor String
+  createdAt DateTime @default(now())
+  @@id([provider, version])
+}
+
+enum AiCapability {
+  EDITOR
+  CHAT
+  EMBEDDING
+  RERANK
+}
+
+enum AiProviderKind {
+  COHERE
+  OPENAI
+  OPENAI_COMPATIBLE
+  GOOGLE
+  OLLAMA
+}
+
+enum DocumentVisibility {
+  PUBLIC
+  AUTHENTICATED
+  ADMIN_ONLY
+}
+
+enum IndexGenerationStatus {
+  BUILDING
+  ACTIVE
+  ARCHIVED
+  FAILED
+}
+
+model AiProviderConnection {
+  id          String @id @default(cuid())
+  kind        AiProviderKind
+  endpoint    String
+  credential  String?
+  timeoutMs   Int @default(45000)
+  assignments AiProviderAssignment[]
+  generations AiIndexGeneration[]
+  createdAt   DateTime @default(now())
+}
+
+model AiProviderAssignment {
+  capability  AiCapability @id
+  providerId  String
+  provider    AiProviderConnection @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  modelId     String
+  dimensions  Int?
+  temperature Float?
+  maxTokens   Int?
+  updatedAt   DateTime @updatedAt
+
+  @@index([providerId])
+}
+
+model AiIndexGeneration {
+  id            String @id @default(cuid())
+  providerId    String?
+  provider      AiProviderConnection? @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  modelId       String?
+  dimensions    Int?
+  status        IndexGenerationStatus @default(BUILDING)
+  processedDocs Int @default(0)
+  totalDocs     Int @default(0)
+  lastCursor    String?
+  errorMessage  String?
+  createdAt     DateTime @default(now())
+  activatedAt   DateTime?
+  passages      AiIndexedPassage[]
+  embeddings    AiPassageEmbedding[]
+  responseCache AiResponseCache[]
+
+  @@unique([id, dimensions])
+  @@index([status, activatedAt])
+  @@index([providerId])
+}
+
+model AiIndexedPassage {
+  id                String @id @default(cuid())
+  generationId      String
+  generation        AiIndexGeneration @relation(fields: [generationId], references: [id], onDelete: Cascade)
+  docPath           String
+  docSlug           String
+  docTitle          String
+  headingTitle      String?
+  headingAnchor     String?
+  headingBreadcrumb String
+  chunkIndex        Int
+  content           String
+  contentHash       String
+  visibility        DocumentVisibility @default(ADMIN_ONLY)
+  tokenCount        Int
+  updatedAt         DateTime @updatedAt
+  embedding         AiPassageEmbedding?
+
+  @@unique([id, generationId])
+  @@unique([generationId, docPath, chunkIndex])
+  @@index([generationId, visibility])
+}
+
+model AiPassageEmbedding {
+  passageId    String @id
+  generationId String
+  dimensions   Int
+  embedding    Float[]
+  createdAt    DateTime @default(now())
+  passage      AiIndexedPassage @relation(fields: [passageId, generationId], references: [id, generationId], onDelete: Cascade)
+  generation   AiIndexGeneration @relation(fields: [generationId, dimensions], references: [id, dimensions], onDelete: Cascade)
+
+  @@unique([passageId, generationId])
+  @@index([generationId, dimensions])
+}
+
+model AiChatThread {
+  id        String @id @default(cuid())
+  userId    String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pageSlug  String?
+  title     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages  AiChatMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+enum AiChatMessageRole {
+  user
+  assistant
+}
+
+model AiChatMessage {
+  id           String @id @default(cuid())
+  threadId     String
+  role         AiChatMessageRole
+  content      String
+  citations    Json?
+  inputTokens  Int?
+  outputTokens Int?
+  createdAt    DateTime @default(now())
+  thread       AiChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
+
+model AiResponseCache {
+  cacheKey     String @id
+  answer       String
+  citations    Json
+  generationId String?
+  generation   AiIndexGeneration? @relation(fields: [generationId], references: [id], onDelete: Cascade)
+  scope        String @default("public")
+  embedding    Float[] @default([])
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([expiresAt])
+  @@index([generationId])
+  @@index([generationId, scope])
+}
+
+model AiMetricEvent {
+  id           String   @id @default(cuid())
+  stage        String
+  outcome      String
+  latencyMs    Int
+  inputTokens  Int?
+  outputTokens Int?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([stage, createdAt(sort: Desc)])
+}
+
+model AiFeedback {
+  id            String   @id @default(cuid())
+  threadId      String?
+  messageId     String?
+  query         String
+  answerPreview String
+  pageSlug      String?
+  rating        String
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([rating])
+}
+
+model AiKnowledgeGap {
+  id        String   @id @default(cuid())
+  query     String
+  pageSlug  String?
+  reason    String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([resolved, createdAt(sort: Desc)])
 }

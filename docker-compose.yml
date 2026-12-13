@@ -34,14 +34,11 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - HOSTNAME=0.0.0.0
-      # OLLAMA_API_KEY=your-api-key
-      # OLLAMA_AI_MODEL=model-name
-      # GEMINI_API_KEY=your-api-key
-      # GEMINI_AI_MODEL=model-name
       # Tambahkan environment variables lain sesuai kebutuhan
       # - NEXTAUTH_URL=https://yourdomain.com
       # - NEXTAUTH_SECRET=your-secret-key
     volumes:
+      - ./.local/keys:/app/.local/keys:rw
       # Mount content directory untuk edit file langsung di server
       - ./content:/app/content:rw
       # Optional: Mount public files jika perlu edit

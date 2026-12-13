@@ -109,7 +109,7 @@ description: "${escapeYaml(String(metadata?.description || ""))}"
       time: new Date().toISOString(),
     });
 
-    revalidateDocsContent({
+    await revalidateDocsContent({
       mdxRelPath: mdxFilePath,
       previousMdxRelPath,
     });

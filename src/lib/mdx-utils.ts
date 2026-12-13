@@ -226,9 +226,10 @@ export function pickSearchExcerpt(
 
 export async function searchMDXFiles(
   query: string,
+  files?: MDXFile[],
 ): Promise<SearchableContent[]> {
   try {
-    const allFiles = await getAllMDXFiles();
+    const allFiles = files ?? await getAllMDXFiles();
     const searchResults: SearchableContent[] = [];
 
     for (const file of allFiles) {

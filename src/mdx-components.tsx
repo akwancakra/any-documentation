@@ -113,7 +113,7 @@ function slugify(text: string) {
 
 const headingWithId =
   (Tag: any) =>
-  ({ children, ...props }: any) => {
+  function Heading({ children, ...props }: any) {
     // Ambil string heading
     const text =
       typeof children === "string"

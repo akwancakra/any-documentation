@@ -4,7 +4,7 @@ import { getMDXFileBySlug } from "@/lib/mdx-utils";
 import { getServerSession } from "next-auth";
 import { isAdmin as checkIsAdmin } from "@/lib/auth-utils";
 import { authOptions } from "@/lib/auth-options";
-import { getAiEnhanceAvailability } from "@/lib/ai-enhance-env";
+import { getEditorAvailability } from "@/lib/ai/provider-store";
 import { AccessDenied } from "@/components/shell/access-denied";
 
 export const metadata = {
@@ -59,7 +59,7 @@ export default async function EditPage({
       filePath: fileData.filePath,
     };
 
-    const initialAiAvailability = getAiEnhanceAvailability();
+    const initialAiAvailability = await getEditorAvailability();
     return (
       <SplitViewEditorWithToast
         editMode={editModeData}

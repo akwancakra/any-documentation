@@ -1,0 +1,35 @@
+---
+title: "Mulai menggunakan Any Documentation"
+description: "Menyiapkan aplikasi lokal, akun awal, dan dokumentasi pertama."
+---
+
+
+# Getting Started with Any Documentation
+
+This guide helps you set up the application in a local environment. Migration and seed commands write to the database specified in `DATABASE_URL`; ensure its value points to your development database.
+
+## Prerequisites
+
+Set up Node.js, npm, and PostgreSQL. Copy `.env.example` to `.env`, then fill in `DATABASE_URL`, `NEXTAUTH_SECRET`, and `NEXTAUTH_URL` for your local environment.
+
+```sh
+npm install
+npx prisma migrate dev
+npm run db:seed
+npm run dev
+```
+
+Open the local address printed by the server. The standard seed creates or updates initial accounts without resetting existing passwords, unless the reset option is explicitly configured.
+
+## Create a Documentation Page
+
+1. Log in with an admin account.
+2. Create a new MDX file in the editor.
+3. Add `title` and `description` to the frontmatter.
+4. Save and verify the page renders correctly.
+
+See [editor workflow](/docs/editor-workflow), [frontmatter](/docs/frontmatter), and [MDX components](/docs/mdx-components) for more complete examples.
+
+## Additional Demo Data
+
+Additional seeds are opt-in and require a specific password. Do not use demo passwords in production. Read [seed configuration](/docs/troubleshooting) and `docs/ENVIRONMENT_VARIABLES.md` before running them.

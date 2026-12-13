@@ -1,0 +1,36 @@
+---
+title: "Frontmatter dan rute dokumen"
+description: "Mengatur judul, deskripsi, dan slug dari berkas MDX."
+---
+
+# Frontmatter dan rute dokumen
+
+Frontmatter adalah metadata YAML di bagian teratas berkas MDX. Gunakan `title` dan `description` agar daftar dan halaman dokumentasi memiliki informasi yang mudah dikenali.
+
+```yaml
+---
+title: "Panduan instalasi"
+description: "Langkah menyiapkan aplikasi secara lokal."
+---
+```
+
+## Nama berkas dan URL
+
+Nama berkas menentukan slug untuk halaman dokumentasi. Contohnya `panduan-instalasi.mdx` menjadi `/docs/panduan-instalasi`. Berkas bernama `index.mdx` menjadi halaman `/docs`.
+
+Pilih nama berkas huruf kecil dengan tanda hubung. Hindari mengganti nama berkas jika tautan lama masih digunakan; perbarui tautan internal setelah perubahan.
+
+## Contoh lengkap
+
+```mdx
+---
+title: "Panduan instalasi"
+description: "Menyiapkan aplikasi untuk penggunaan lokal."
+---
+
+# Panduan instalasi
+
+Ikuti [panduan awal](/docs/getting-started).
+```
+
+Untuk contoh tautan, lihat [tautan dan gambar](/docs/links-and-images).

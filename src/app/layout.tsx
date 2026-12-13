@@ -15,6 +15,7 @@ const geist = Geist({
 });
 
 export const metadata = rootMetadata;
+export const viewport = { themeColor: "#0d9488" };
 
 export default function BaseLayout({ children }: { children: ReactNode }) {
   return (

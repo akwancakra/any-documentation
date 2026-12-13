@@ -2,7 +2,7 @@ import CreateEditorClient from "./client-editor";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { isAdmin as checkIsAdmin } from "@/lib/auth-utils";
-import { getAiEnhanceAvailability } from "@/lib/ai-enhance-env";
+import { getEditorAvailability } from "@/lib/ai/provider-store";
 import { AccessDenied } from "@/components/shell/access-denied";
 
 export const metadata = {
@@ -13,7 +13,7 @@ export const metadata = {
 export default async function CreateEditorPage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<{ type?: string; topic?: string }>;
 }) {
   const session = await getServerSession(authOptions);
   const isAdmin = session && checkIsAdmin(session);
@@ -22,11 +22,12 @@ export default async function CreateEditorPage({
     return <AccessDenied />;
   }
 
-  const { type } = await searchParams;
-  const initialAiAvailability = getAiEnhanceAvailability();
+  const { type, topic } = await searchParams;
+  const initialAiAvailability = await getEditorAvailability();
   return (
     <CreateEditorClient
       type={type}
+      topic={topic}
       initialAiAvailability={initialAiAvailability}
     />
   );

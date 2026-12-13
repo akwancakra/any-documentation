@@ -1,0 +1,39 @@
+---
+title: "Tautan dan gambar"
+description: "Menyusun navigasi antarhalaman dan menambahkan gambar dengan teks alternatif."
+---
+
+# Tautan dan gambar
+
+Tautan yang jelas membantu pembaca berpindah dari pengantar ke panduan rinci. Gunakan teks tautan yang menjelaskan tujuan, bukan “klik di sini”.
+
+## Tautan dokumentasi
+
+Gunakan rute `/docs/<slug>` untuk membuka halaman lain dalam koleksi dokumentasi:
+
+```md
+[Mulai menggunakan aplikasi](/docs/getting-started)
+[Dasar Markdown](/docs/markdown-basics)
+```
+
+Rute slug mengikuti nama berkas tanpa ekstensi `.mdx`. Pastikan halaman tujuan ada sebelum menerbitkan tautannya.
+
+## Tautan eksternal
+
+Tautan eksternal sebaiknya menyebutkan layanan atau sumber yang dituju.
+
+```md
+[Dokumentasi PostgreSQL](https://www.postgresql.org/docs/)
+```
+
+## Gambar
+
+Letakkan aset di lokasi publik yang dapat diakses aplikasi, lalu isi teks alternatif:
+
+```md
+![Tampilan editor dengan panel kode dan pratinjau](/images/editor-preview.png)
+```
+
+Teks alternatif menjelaskan informasi yang dibawa gambar. Jangan mengandalkan gambar saja untuk menyampaikan langkah atau pesan penting.
+
+Untuk metadata halaman, lihat [frontmatter](/docs/frontmatter).

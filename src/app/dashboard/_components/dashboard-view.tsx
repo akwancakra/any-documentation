@@ -123,6 +123,14 @@ export function DashboardView({
       adminOnly: true,
     },
     {
+      title: "AI Configuration",
+      description: "Manage providers, models and credentials",
+      icon: Activity,
+      href: "/dashboard/ai",
+      available: isAdmin,
+      adminOnly: true,
+    },
+    {
       title: "Login Logs",
       description: "Monitor user login activities",
       icon: Activity,

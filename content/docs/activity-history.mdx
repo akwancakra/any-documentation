@@ -1,0 +1,26 @@
+---
+title: "Riwayat aktivitas"
+description: "Memahami log masuk dan aktivitas berkas untuk pemeriksaan admin."
+---
+
+# Riwayat aktivitas
+
+Dashboard menyediakan data operasional untuk membantu admin memeriksa penggunaan dan perubahan. Log adalah catatan aktivitas, bukan pengganti backup.
+
+## Riwayat masuk
+
+Halaman **Login Logs** menampilkan hasil masuk beserta provider, waktu, dan informasi perangkat yang tersedia. Admin dapat memfilter keberhasilan, provider, atau rentang waktu.
+
+Gunakan data ini untuk membandingkan percobaan berhasil dan gagal. Alamat IP yang tercatat bergantung pada header request yang diterima server; jangan gunakan log sebagai satu-satunya kontrol keamanan.
+
+## Aktivitas berkas
+
+Aktivitas berkas mencatat tindakan seperti membuat, memperbarui, menghapus, membuat folder, memindahkan, dan mengganti nama. Baris yang sesuai dapat berisi berkas atau path asal dan tujuan.
+
+Log aktivitas dibatasi jumlahnya oleh aplikasi. Simpan salinan terpisah bila retensi audit lebih panjang dibutuhkan.
+
+## Data demo
+
+Fixture tambahan hanya dibuat saat seed dijalankan dengan opt-in eksplisit. Fixture memakai identitas dan marker khusus agar dapat dibedakan dari aktivitas nyata.
+
+Lihat [panduan awal](/docs/getting-started) sebelum menyiapkan database lokal.

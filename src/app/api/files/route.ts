@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       time: new Date().toISOString(),
     });
 
-    revalidateDocsContent();
+    await revalidateDocsContent();
     return NextResponse.json({ message: "Folder created successfully." });
   } catch (error) {
     console.error("Failed to create folder:", error);
@@ -133,7 +133,7 @@ export async function DELETE(request: Request) {
       isDirectory,
     });
 
-    revalidateDocsContent();
+    await revalidateDocsContent(isDirectory ? undefined : {mdxRelPath:rel,removed:true});
     return NextResponse.json({
       message: "File or folder deleted successfully.",
     });
@@ -242,7 +242,7 @@ export async function PUT(request: Request) {
         time: new Date().toISOString(),
       });
 
-      revalidateDocsContent();
+      await revalidateDocsContent();
       return NextResponse.json({
         message: "File or folder moved successfully.",
       });
@@ -308,7 +308,7 @@ export async function PUT(request: Request) {
       time: new Date().toISOString(),
     });
 
-    revalidateDocsContent();
+    await revalidateDocsContent();
     return NextResponse.json({
       message: "File or folder renamed successfully.",
     });

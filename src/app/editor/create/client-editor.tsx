@@ -13,9 +13,11 @@ const EditorWithToast = dynamic(
 
 export default function CreateEditorClient({
   type,
+  topic,
   initialAiAvailability,
 }: {
   type?: string;
+  topic?: string;
   initialAiAvailability: AiEnhanceAvailability;
 }) {
   if (type === "live") {
@@ -24,6 +26,7 @@ export default function CreateEditorClient({
   return (
     <SplitViewEditorWithToast
       initialAiAvailability={initialAiAvailability}
+      initialTopic={topic}
     />
   );
 }

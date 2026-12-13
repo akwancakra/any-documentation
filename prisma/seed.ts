@@ -1,6 +1,13 @@
 import { loadEnvConfig } from "@next/env";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import {
+  buildDemoFileActivityLogs,
+  buildDemoLoginLogs,
+  buildDemoUsers,
+  DEMO_SEED_MARKER,
+  getDemoSeedPassword,
+} from "./demo-seed-data";
 
 // npm run db:seed tidak selalu memuat .env; samakan dengan Next.
 loadEnvConfig(process.cwd());
@@ -35,7 +42,53 @@ async function upsertUser(params: {
   return { user, passwordReset: params.resetPassword };
 }
 
+async function seedDemoData(password: string) {
+  const passwordHash = await bcrypt.hash(password, 12);
+  const demoUsers = buildDemoUsers(passwordHash);
+
+  await prisma.$transaction(async (tx) => {
+    const users = [];
+    for (const demoUser of demoUsers) {
+      users.push(
+        await tx.user.upsert({
+          where: { email: demoUser.email },
+          create: demoUser,
+          update: {
+            passwordHash: demoUser.passwordHash,
+            name: demoUser.name,
+            role: demoUser.role,
+          },
+        }),
+      );
+    }
+
+    const userReferences = users.map(({ id, email, name, role }) => ({
+      id,
+      email,
+      name,
+      role,
+    }));
+    const now = new Date();
+
+    await tx.loginLog.deleteMany({
+      where: { sessionId: { startsWith: `${DEMO_SEED_MARKER}:` } },
+    });
+    await tx.fileActivityLog.deleteMany({
+      where: { actorLabel: { startsWith: `${DEMO_SEED_MARKER}:` } },
+    });
+    await tx.loginLog.createMany({
+      data: buildDemoLoginLogs(userReferences, now),
+    });
+    await tx.fileActivityLog.createMany({
+      data: buildDemoFileActivityLogs(userReferences, now),
+    });
+  });
+
+  return { users: demoUsers.length, loginLogs: 40, fileActivityLogs: 30 };
+}
+
 async function main() {
+  const demoPassword = getDemoSeedPassword(process.env);
   const adminPassword =
     process.env.SEED_ADMIN_PASSWORD?.trim() || "password123";
   const userPassword = process.env.SEED_USER_PASSWORD?.trim() || "password123";
@@ -56,6 +109,15 @@ async function main() {
     throw new Error(
       "SEED_ADMIN_EMAIL and SEED_USER_EMAIL must be different addresses.",
     );
+  }
+
+  if (
+    demoPassword &&
+    [adminEmail, userEmail].some((email) =>
+      /^demo-seed-0[1-8]@example\.test$/.test(email),
+    )
+  ) {
+    throw new Error("Seeded admin/user email cannot overlap the demo fixture namespace.");
   }
 
   const hadAdmin = await prisma.user.findUnique({
@@ -82,6 +144,11 @@ async function main() {
     role: "user",
     resetPassword: resetUser,
   });
+
+  if (demoPassword) {
+    const demoCounts = await seedDemoData(demoPassword);
+    console.log("[seed] Synthetic demo data replaced:", demoCounts);
+  }
 
   console.log("Seed OK — admin:", {
     id: adminResult.user.id,
